@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    container_name: blueknight-db
+    environment:
+      POSTGRES_USER: blueknight
+      POSTGRES_PASSWORD: blueknight
+      POSTGRES_DB: blueknight
+    ports:
+      - "5432:5432"
+    volumes:
+      - blueknight_pgdata:/var/lib/postgresql/data
+      # Creates the test database on first boot.
+      - ./scripts/init-test-db.sql:/docker-entrypoint-initdb.d/10-init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blueknight"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  blueknight_pgdata:
